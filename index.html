@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vipera — Tactical Snake Arcade</title>
+    <meta
+      name="description"
+      content="A precision 2D arcade snake game featuring multiple game modes, combo multipliers, power-ups, custom skins, and synthesized audio feedback."
+    />
+    <meta property="og:title" content="Vipera — Tactical Snake Arcade" />
+    <meta
+      property="og:description"
+      content="A precision 2D arcade snake game featuring multiple game modes, combo multipliers, power-ups, custom skins, and synthesized audio feedback."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#0B1120] text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+    <div id="root"></div>
+    <script type="module" src="./src/main.tsx"></script>
+    <script>
+      (function () {
+        function initStandaloneVipera() {
+          if (window.__VIPERA_MOUNTED__) return;
+          var root = document.getElementById('root');
+          if (!root || root.childElementCount > 0) return;
+
+          // Inject self-contained styles when running outside Vite/Tailwind (file:// or raw GitHub Pages)
+          var style = document.createElement('style');
+          style.textContent = [
+            '*,*::before,*::after{box-sizing:border-box}',
+            'html,body{margin:0;padding:0;background:#0B1120;color:#F1F5F9;font-family:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}',
+            'button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}',
+            '.vp-shell{min-height:100vh;display:flex;flex-direction:column}',
+            '.vp-header{border-bottom:1px solid rgba(30,41,59,0.9);background:rgba(11,17,32,0.96);position:sticky;top:0;z-index:30}',
+            '.vp-header-in{max-width:72rem;margin:0 auto;padding:0 1.25rem;height:4rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem}',
+            '.vp-brand{font-family:"Outfit",system-ui,sans-serif;font-size:1.25rem;font-weight:700;letter-spacing:-0.02em;color:#F1F5F9;white-space:nowrap}',
+            '.vp-brand:hover{color:#34D399}',
+            '.vp-nav{display:flex;align-items:center;gap:1.5rem;font-size:0.875rem;font-weight:500}',
+            '.vp-nav-btn{padding:0.25rem 0;border-bottom:2px solid transparent;color:#94A3B8;white-space:nowrap;transition:color .15s,border-color .15s}',
+            '.vp-nav-btn:hover{color:#E2E8F0}',
+            '.vp-nav-btn.active{color:#F1F5F9;border-bottom-color:#34D399}',
+            '.vp-cta{padding:0.5rem 1rem;font-size:0.75rem;font-weight:600;border-radius:0.5rem;background:#10B981;color:#020617;white-space:nowrap;transition:background .15s}',
+            '.vp-cta:hover{background:#34D399}',
+            '.vp-main{flex:1;max-width:72rem;width:100%;margin:0 auto;padding:1.5rem 1.25rem}',
+            '.vp-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:1.5rem;align-items:start}',
+            '@media(max-width:960px){.vp-grid{grid-template-columns:1fr}}',
+            '.vp-left{display:flex;flex-direction:column;align-items:center;width:100%}',
+            '.vp-hud{width:100%;max-width:600px;margin-bottom:0.75rem;border-radius:0.75rem;background:#11192C;border:1px solid #1E293B;padding:0.75rem 1rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem}',
+            '.vp-hud-stats{display:flex;align-items:center;gap:1.15rem;flex-wrap:wrap}',
+            '.vp-stat-lbl{font-size:0.6875rem;font-weight:500;color:#94A3B8}',
+            '.vp-stat-val{font-family:"JetBrains Mono",monospace;font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}',
+            '.vp-stat-sm{font-size:1rem;font-weight:600}',
+            '.vp-div-v{height:1.75rem;width:1px;background:#1E293B}',
+            '.vp-hud-acts{display:flex;align-items:center;gap:0.375rem}',
+            '.vp-icon-btn{width:2.5rem;height:2.5rem;border-radius:0.5rem;border:1px solid #1E293B;background:rgba(15,23,42,0.75);color:#CBD5E1;display:inline-flex;align-items:center;justify-content:center;font-size:0.875rem;transition:background .15s,border-color .15s}',
+            '.vp-icon-btn:hover{background:#1E293B;border-color:#334155}',
+            '.vp-icon-btn.on{border-color:rgba(16,185,129,0.5);background:rgba(16,185,129,0.15);color:#6EE7B7}',
+            '.vp-board-wrap{position:relative;width:100%;max-width:600px;aspect-ratio:1/1;border-radius:0.75rem;background:#0D1424;border:1px solid #1E293B;padding:0.5rem;box-shadow:0 20px 25px -5px rgba(0,0,0,0.35)}',
+            '.vp-canvas{display:block;width:100%;height:100%;border-radius:0.5rem;touch-action:none;user-select:none}',
+            '.vp-overlay{position:absolute;inset:0.5rem;border-radius:0.5rem;background:rgba(11,17,32,0.84);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:1.25rem}',
+            '.vp-modal{width:100%;max-width:24rem;border-radius:0.75rem;background:#11192C;border:1px solid rgba(51,65,85,0.8);padding:1.5rem;text-align:center;box-shadow:0 25px 50px -12px rgba(0,0,0,0.5)}',
+            '.vp-h1{font-family:"Outfit",system-ui,sans-serif;font-size:1.5rem;font-weight:700;margin:0.35rem 0;color:#F1F5F9}',
+            '.vp-p{font-size:0.875rem;color:#94A3B8;line-height:1.55;margin:0 0 1rem}',
+            '.vp-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:0.25rem;padding:0.25rem;border-radius:0.5rem;background:#0D1424;border:1px solid #1E293B}',
+            '.vp-seg-btn{padding:0.4rem 0.5rem;border-radius:0.375rem;font-size:0.75rem;font-weight:500;color:#94A3B8;white-space:nowrap;transition:background .15s,color .15s}',
+            '.vp-seg-btn:hover{color:#E2E8F0}',
+            '.vp-seg-btn.active{background:#1E293B;color:#F1F5F9}',
+            '.vp-btn-primary{width:100%;padding:0.65rem 1.25rem;border-radius:0.5rem;background:#10B981;color:#020617;font-weight:600;font-size:0.875rem;margin-top:0.85rem;transition:background .15s}',
+            '.vp-btn-primary:hover{background:#34D399}',
+            '.vp-btn-sec{width:100%;padding:0.65rem 1.25rem;border-radius:0.5rem;border:1px solid #334155;color:#E2E8F0;font-weight:500;font-size:0.875rem;margin-top:0.5rem}',
+            '.vp-btn-sec:hover{background:#1E293B}',
+            '.vp-side{border-radius:0.75rem;background:#11192C;border:1px solid #1E293B;padding:1.25rem;display:flex;flex-direction:column;gap:1.25rem}',
+            '.vp-sec-title{font-family:"Outfit",system-ui,sans-serif;font-size:0.875rem;font-weight:600;color:#F1F5F9;margin:0 0 0.65rem}',
+            '.vp-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:0.5rem}',
+            '.vp-card-btn{text-align:left;border-radius:0.5rem;border:1px solid #1E293B;background:#0D1424;padding:0.65rem 0.75rem;color:#CBD5E1;transition:border-color .15s,background .15s}',
+            '.vp-card-btn:hover{border-color:#334155;background:rgba(30,41,59,0.4)}',
+            '.vp-card-btn.active{border-color:rgba(16,185,129,0.6);background:rgba(16,185,129,0.12);color:#F1F5F9}',
+            '.vp-hr{height:1px;background:#1E293B}',
+            '.vp-dpad{display:flex;flex-direction:column;align-items:center;gap:0.375rem;padding-top:0.75rem}',
+            '.vp-dpad-row{display:flex;gap:0.375rem}',
+            '.vp-dpad-btn{width:3.5rem;height:3rem;border-radius:0.5rem;border:1px solid #334155;background:rgba(30,41,59,0.9);color:#E2E8F0;font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;touch-action:manipulation}',
+            '.vp-dpad-btn:active{background:#10B981;color:#020617}',
+            '.vp-cards-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}',
+            '.vp-cards-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}',
+            '@media(max-width:768px){.vp-cards-3,.vp-cards-4{grid-template-columns:1fr}}',
+            '.vp-box{border-radius:0.75rem;background:#11192C;border:1px solid #1E293B;padding:1.25rem}',
+            '.vp-table{width:100%;border-collapse:collapse;font-size:0.875rem}',
+            '.vp-table th,.vp-table td{padding:0.75rem 1rem;border-bottom:1px solid rgba(30,41,59,0.7);text-align:left}',
+            '.vp-table th{font-size:0.75rem;color:#94A3B8;font-weight:500}',
+            '.vp-mono{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}'
+          ].join('');
+          document.head.appendChild(style);
+
+          var GRID = 22;
+          var TIME_ATTACK_MS = 90000;
+          var COMBO_MS = 4500;
+          var GOLDEN_MS = 8000;
+          var POWERUP_MS = 9500;
+          var STORAGE_KEY = 'vipera_snake_stats_v1';
+
+          var MODES = {
+            classic: {id: 'classic', label: 'Classic', wallRule: 'Solid walls', summary: 'Solid perimeter walls. Speed climbs gradually as your length grows.'},
+            portal: {id: 'portal', label: 'Portal Wrap', wallRule: 'Wrap-around edges', summary: 'Cross any border to emerge on the opposite edge and chain long combos.'},
+            obstacles: {id: 'obstacles', label: 'Stone Maze', wallRule: 'Solid walls + barriers', summary: 'Navigate around fixed tactical stone barriers with solid outer walls.'},
+            time_attack: {id: 'time_attack', label: 'Time Attack', wallRule: '90s clock · Wrap edges', summary: '90-second sprint with wrap-around borders. Score as high as you can before zero.'}
+          };
+          var SPEEDS = {
+            relaxed: {id: 'relaxed', label: 'Slow', baseTickMs: 250, minTickMs: 170, stepReductionMs: 1.0, description: 'Calm, unhurried pace with gentle acceleration'},
+            standard: {id: 'standard', label: 'Standard', baseTickMs: 185, minTickMs: 120, stepReductionMs: 1.2, description: 'Comfortable classic arcade speed'},
+            turbo: {id: 'turbo', label: 'Fast', baseTickMs: 125, minTickMs: 80, stepReductionMs: 1.2, description: 'Brisk reflex pace for experienced players'}
+          };
+          var SKINS = {
+            emerald: {id: 'emerald', name: 'Emerald Viper', headColor: '#34D399', bodyStart: '#10B981', bodyEnd: '#047857', eyeColor: '#062E24', glowColor: 'rgba(16,185,129,0.28)'},
+            amber: {id: 'amber', name: 'Amber Cobra', headColor: '#FBBF24', bodyStart: '#F59E0B', bodyEnd: '#B45309', eyeColor: '#2E1805', glowColor: 'rgba(245,158,11,0.28)'},
+            cobalt: {id: 'cobalt', name: 'Cobalt Racer', headColor: '#60A5FA', bodyStart: '#3B82F6', bodyEnd: '#1D4ED8', eyeColor: '#0B1A3C', glowColor: 'rgba(59,130,246,0.28)'},
+            slate: {id: 'slate', name: 'Monochrome', headColor: '#F8FAFC', bodyStart: '#CBD5E1', bodyEnd: '#64748B', eyeColor: '#0F172A', glowColor: 'rgba(226,232,240,0.22)'}
+          };
+          var POWERUPS = {
+            phase: {type: 'phase', label: 'Phase Shield', shortBadge: 'PH', durationMs: 6000, color: '#38BDF8', bgTint: 'rgba(56,189,248,0.16)', description: 'Pass safely through your own tail and wrap walls for 6 seconds.'},
+            slow: {type: 'slow', label: 'Chrono Slow', shortBadge: 'SL', durationMs: 6000, color: '#A78BFA', bgTint: 'rgba(167,139,250,0.16)', description: 'Reduces movement speed by 35% for 6 seconds in tight spaces.'},
+            double: {type: 'double', label: '2x Score', shortBadge: '2X', durationMs: 8000, color: '#FBBF24', bgTint: 'rgba(251,191,36,0.16)', description: 'Doubles all food and bonus points earned for 8 seconds.'}
+          };
+
+          function loadStats() {
+            var def = {
+              highScores: {classic: 0, portal: 0, obstacles: 0, time_attack: 0},
+              totalApples: 0, longestSnake: 3, bestCombo: 1, gamesPlayed: 0, recentRuns: [],
+              soundEnabled: true, selectedSkin: 'emerald', selectedMode: 'classic', selectedSpeed: 'relaxed', showTouchPad: false
+            };
+            try {
+              var raw = localStorage.getItem(STORAGE_KEY);
+              if (!raw) return def;
+              var p = JSON.parse(raw);
+              return Object.assign({}, def, p, {
+                highScores: Object.assign({}, def.highScores, p.highScores || {}),
+                recentRuns: Array.isArray(p.recentRuns) ? p.recentRuns.slice(0, 12) : []
+              });
+            } catch (e) { return def; }
+          }
+          function saveStats(st) {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (e) {}
+          }
+
+          var audioCtx = null;
+          function beep(f1, f2, dur, type, vol, delay) {
+            if (!state.stats.soundEnabled) return;
+            try {
+              var AC = window.AudioContext || window.webkitAudioContext;
+              if (!AC) return;
+              if (!audioCtx) audioCtx = new AC();
+              if (audioCtx.state === 'suspended') audioCtx.resume();
+              var now = audioCtx.currentTime + (delay || 0);
+              var osc = audioCtx.createOscillator();
+              var g = audioCtx.createGain();
+              osc.type = type || 'sine';
+              osc.frequency.setValueAtTime(f1, now);
+              if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + dur);
+              g.gain.setValueAtTime(0.001, now);
+              g.gain.linearRampToValueAtTime(vol || 0.1, now + 0.012);
+              g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+              osc.connect(g); g.connect(audioCtx.destination);
+              osc.start(now); osc.stop(now + dur + 0.02);
+            } catch (e) {}
+          }
+
+          var stats = loadStats();
+          var state = {
+            tab: 'arena',
+            gameState: 'TITLE_MENU',
+            mode: stats.selectedMode,
+            speed: stats.selectedSpeed,
+            skin: stats.selectedSkin,
+            stats: stats,
+            snake: [],
+            prevSnake: [],
+            dir: 'RIGHT',
+            queue: [],
+            foods: [],
+            obstacles: [],
+            powerUp: null,
+            effects: [],
+            particles: [],
+            score: 0,
+            applesRun: 0,
+            sinceBonus: 0,
+            combo: 1,
+            bestCombo: 1,
+            comboExp: 0,
+            runStart: 0,
+            pausedAt: null,
+            timeLeft: TIME_ATTACK_MS,
+            lastTick: performance.now(),
+            lastFrame: performance.now(),
+            tickMs: SPEEDS[stats.selectedSpeed].baseTickMs,
+            deathReason: '',
+            isNewBest: false
+          };
+
+          function makeObstacles(m) {
+            if (m !== 'obstacles') return [];
+            return [
+              {x:4,y:4},{x:5,y:4},{x:4,y:5},
+              {x:GRID-5,y:4},{x:GRID-6,y:4},{x:GRID-5,y:5},
+              {x:4,y:GRID-5},{x:5,y:GRID-5},{x:4,y:GRID-6},
+              {x:GRID-5,y:GRID-5},{x:GRID-6,y:GRID-5},{x:GRID-5,y:GRID-6},
+              {x:10,y:6},{x:11,y:6},{x:10,y:GRID-7},{x:11,y:GRID-7}
+            ];
+          }
+          function freeCell(snake, obs, foods, pu) {
+            var occ = {};
+            snake.forEach(function (s) { occ[s.x + ',' + s.y] = 1; });
+            obs.forEach(function (o) { occ[o.x + ',' + o.y] = 1; });
+            foods.forEach(function (f) { occ[f.x + ',' + f.y] = 1; });
+            if (pu) occ[pu.x + ',' + pu.y] = 1;
+            var free = [];
+            for (var y = 0; y < GRID; y++) for (var x = 0; x < GRID; x++) if (!occ[x + ',' + y]) free.push({x: x, y: y});
+            return free.length ? free[Math.floor(Math.random() * free.length)] : null;
+          }
+          function resetBoard() {
+            var cy = Math.floor(GRID / 2), sx = Math.floor(GRID / 2) - 2;
+            state.snake = [{x: sx, y: cy}, {x: sx - 1, y: cy}, {x: sx - 2, y: cy}];
+            state.prevSnake = state.snake.map(function (p) { return {x: p.x, y: p.y}; });
+            state.dir = 'RIGHT';
+            state.queue = [];
+            state.obstacles = makeObstacles(state.mode);
+            var fc = freeCell(state.snake, state.obstacles, [], null);
+            state.foods = fc ? [{x: fc.x, y: fc.y, kind: 'apple', spawnedAt: performance.now()}] : [];
+            state.powerUp = null;
+            state.effects = [];
+            state.particles = [];
+            state.score = 0;
+            state.applesRun = 0;
+            state.sinceBonus = 0;
+            state.combo = 1;
+            state.bestCombo = 1;
+            state.comboExp = 0;
+            state.timeLeft = TIME_ATTACK_MS;
+            state.pausedAt = null;
+            state.tickMs = SPEEDS[state.speed].baseTickMs;
+            state.lastTick = performance.now();
+            state.deathReason = '';
+            state.isNewBest = false;
+          }
+          resetBoard();
+
+          function isOpp(a, b) {
+            return (a === 'UP' && b === 'DOWN') || (a === 'DOWN' && b === 'UP') || (a === 'LEFT' && b === 'RIGHT') || (a === 'RIGHT' && b === 'LEFT');
+          }
+          function queueDir(d) {
+            if (state.gameState !== 'PLAYING') return;
+            var last = state.queue.length ? state.queue[state.queue.length - 1] : state.dir;
+            if (d === last || isOpp(d, last)) return;
+            if (state.queue.length < 2) { state.queue.push(d); beep(220, 190, 0.025, 'triangle', 0.03); }
+          }
+          function startGame() {
+            resetBoard();
+            var now = performance.now();
+            state.runStart = now;
+            state.lastTick = now;
+            state.lastFrame = now;
+            state.gameState = 'PLAYING';
+            beep(520, 440, 0.04, 'sine', 0.06);
+            renderUI();
+          }
+          function togglePause() {
+            var now = performance.now();
+            if (state.gameState === 'PLAYING') {
+              state.pausedAt = now;
+              state.gameState = 'PAUSED';
+              beep(520, 440, 0.04, 'sine', 0.06);
+            } else if (state.gameState === 'PAUSED') {
+              if (state.pausedAt !== null) {
+                var d = now - state.pausedAt;
+                state.runStart += d;
+                if (state.comboExp > 0) state.comboExp += d;
+                state.foods.forEach(function (f) { f.spawnedAt += d; if (f.expiresAt) f.expiresAt += d; });
+                if (state.powerUp) { state.powerUp.spawnedAt += d; state.powerUp.expiresAt += d; }
+                state.effects.forEach(function (e) { e.expiresAt += d; });
+                state.pausedAt = null;
+              }
+              state.lastTick = now;
+              state.lastFrame = now;
+              state.gameState = 'PLAYING';
+              beep(520, 440, 0.04, 'sine', 0.06);
+            }
+            renderUI();
+          }
+          function finishRun(reason, timeUp) {
+            if (timeUp) { beep(523,523,0.12,'triangle',0.12,0); beep(659,659,0.12,'triangle',0.12,0.14); beep(784,1046,0.22,'triangle',0.14,0.28); }
+            else { beep(260,140,0.16,'sawtooth',0.1,0); beep(170,75,0.28,'triangle',0.12,0.12); }
+            var now = performance.now();
+            var dur = Math.max(1, Math.round((now - state.runStart) / 1000));
+            var prevBest = state.stats.highScores[state.mode] || 0;
+            state.isNewBest = state.score > 0 && state.score > prevBest;
+            state.deathReason = reason;
+            state.stats.highScores[state.mode] = Math.max(prevBest, state.score);
+            state.stats.totalApples += state.applesRun;
+            state.stats.longestSnake = Math.max(state.stats.longestSnake, state.snake.length);
+            state.stats.bestCombo = Math.max(state.stats.bestCombo, state.bestCombo);
+            state.stats.gamesPlayed += 1;
+            state.stats.recentRuns.unshift({
+              id: String(Date.now()), mode: state.mode, speed: state.speed, score: state.score,
+              length: state.snake.length, bestCombo: state.bestCombo, durationSec: dur
+            });
+            state.stats.recentRuns = state.stats.recentRuns.slice(0, 12);
+            saveStats(state.stats);
+            state.gameState = 'GAME_OVER';
+            renderUI();
+          }
+
+          function addParticles(gx, gy, color, count) {
+            for (var i = 0; i < count; i++) {
+              var a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+              var sp = 2.2 + Math.random() * 3.8;
+              state.particles.push({x: gx + 0.5, y: gy + 0.5, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.45, maxLife: 0.5, color: color, size: 2.5});
+            }
+          }
+
+          function stepSim(now) {
+            state.effects = state.effects.filter(function (e) { return e.expiresAt > now; });
+            state.foods = state.foods.filter(function (f) { return f.kind === 'apple' || !f.expiresAt || f.expiresAt > now; });
+            if (state.powerUp && state.powerUp.expiresAt <= now) state.powerUp = null;
+            if (state.combo > 1 && state.comboExp <= now) state.combo = 1;
+
+            var sp = SPEEDS[state.speed];
+            var grown = Math.max(0, state.snake.length - 3);
+            var tick = Math.max(sp.minTickMs, sp.baseTickMs - grown * sp.stepReductionMs);
+            if (state.effects.some(function (e) { return e.type === 'slow'; })) tick *= 1.48;
+            state.tickMs = tick;
+
+            if (state.queue.length) {
+              var nd = state.queue.shift();
+              if (!isOpp(nd, state.dir)) state.dir = nd;
+            }
+            var dx = state.dir === 'RIGHT' ? 1 : state.dir === 'LEFT' ? -1 : 0;
+            var dy = state.dir === 'DOWN' ? 1 : state.dir === 'UP' ? -1 : 0;
+            var head = state.snake[0];
+            var nx = head.x + dx, ny = head.y + dy;
+            var hasPhase = state.effects.some(function (e) { return e.type === 'phase'; });
+            var wraps = state.mode === 'portal' || state.mode === 'time_attack' || hasPhase;
+
+            if (nx < 0 || nx >= GRID || ny < 0 || ny >= GRID) {
+              if (wraps) { nx = (nx + GRID) % GRID; ny = (ny + GRID) % GRID; }
+              else { finishRun('Collided with arena perimeter'); return false; }
+            }
+            if (!hasPhase && state.obstacles.some(function (o) { return o.x === nx && o.y === ny; })) {
+              finishRun('Struck a stone barrier'); return false;
+            }
+            var eatIdx = state.foods.findIndex(function (f) { return f.x === nx && f.y === ny; });
+            var grow = eatIdx !== -1;
+            if (!hasPhase) {
+              var body = grow ? state.snake : state.snake.slice(0, -1);
+              if (body.some(function (s) { return s.x === nx && s.y === ny; })) {
+                finishRun('Ran into your own tail'); return false;
+              }
+            }
+
+            state.prevSnake = state.snake.map(function (p) { return {x: p.x, y: p.y}; });
+            state.snake = [{x: nx, y: ny}].concat(state.snake);
+            if (!grow) state.snake.pop();
+
+            if (grow) {
+              var eaten = state.foods[eatIdx];
+              state.foods.splice(eatIdx, 1);
+              state.applesRun += 1;
+              state.sinceBonus += 1;
+              state.combo = state.comboExp > now ? Math.min(5, state.combo + 1) : 1;
+              state.comboExp = now + COMBO_MS;
+              state.bestCombo = Math.max(state.bestCombo, state.combo);
+              var dbl = state.effects.some(function (e) { return e.type === 'double'; }) ? 2 : 1;
+              state.score += (eaten.kind === 'golden' ? 50 : 10) * state.combo * dbl;
+
+              if (eaten.kind === 'golden') {
+                beep(587,659,0.09,'triangle',0.14,0); beep(880,1046,0.14,'triangle',0.14,0.07);
+                addParticles(nx, ny, '#F59E0B', 14);
+              } else {
+                var bf = 420 + Math.min(state.combo - 1, 4) * 55;
+                beep(bf, bf * 1.35, 0.09, 'sine', 0.12);
+                addParticles(nx, ny, '#EF4444', 10);
+                var ac = freeCell(state.snake, state.obstacles, state.foods, state.powerUp);
+                if (ac) state.foods.push({x: ac.x, y: ac.y, kind: 'apple', spawnedAt: now});
+                if (state.sinceBonus >= 4) {
+                  state.sinceBonus = 0;
+                  if (Math.random() < 0.55 && !state.powerUp) {
+                    var pc = freeCell(state.snake, state.obstacles, state.foods, null);
+                    if (pc) {
+                      var ts = ['phase', 'slow', 'double'];
+                      state.powerUp = {x: pc.x, y: pc.y, type: ts[Math.floor(Math.random() * 3)], spawnedAt: now, expiresAt: now + POWERUP_MS};
+                    }
+                  } else if (!state.foods.some(function (f) { return f.kind === 'golden'; })) {
+                    var gc = freeCell(state.snake, state.obstacles, state.foods, state.powerUp);
+                    if (gc) state.foods.push({x: gc.x, y: gc.y, kind: 'golden', spawnedAt: now, expiresAt: now + GOLDEN_MS});
+                  }
+                }
+              }
+            }
+            if (state.powerUp && state.powerUp.x === nx && state.powerUp.y === ny) {
+              var pk = state.powerUp; state.powerUp = null;
+              var meta = POWERUPS[pk.type];
+              state.effects = state.effects.filter(function (e) { return e.type !== pk.type; });
+              state.effects.push({type: pk.type, durationMs: meta.durationMs, expiresAt: now + meta.durationMs});
+              state.score += 25;
+              beep(392,523,0.1,'sine',0.12,0); beep(523,784,0.15,'sine',0.12,0.08);
+              addParticles(nx, ny, meta.color, 12);
+            }
+            return true;
+          }
+
+          var canvasEl = null;
+          function updateLiveHud(now) {
+            var elScore = document.getElementById('vp-score');
+            var elBest = document.getElementById('vp-best');
+            var elLen = document.getElementById('vp-len');
+            var elCombo = document.getElementById('vp-combo');
+            var elClock = document.getElementById('vp-clock');
+            var elEff = document.getElementById('vp-effects');
+            if (elScore) elScore.textContent = String(state.score);
+            if (elBest) elBest.textContent = String(Math.max(state.stats.highScores[state.mode] || 0, state.score));
+            if (elLen) elLen.textContent = String(state.snake.length);
+            if (elCombo) elCombo.textContent = (state.comboExp > now ? state.combo : 1) + 'x';
+            if (elClock) elClock.textContent = (Math.max(0, state.timeLeft) / 1000).toFixed(1) + 's';
+            if (elEff) {
+              var act = state.effects.filter(function (e) { return e.expiresAt > now; });
+              if (!act.length) {
+                elEff.innerHTML = '<div style="border:1px solid rgba(30,41,59,0.8);background:#0D1424;border-radius:0.5rem;padding:0.75rem;font-size:0.75rem;color:#94A3B8">Collect glowing orbs on the grid for Phase Shield, Chrono Slow, or 2x Score.</div>';
+              } else {
+                elEff.innerHTML = act.map(function (e) {
+                  var m = POWERUPS[e.type];
+                  var rem = Math.max(0, e.expiresAt - now);
+                  var pct = Math.round((rem / e.durationMs) * 100);
+                  return '<div style="border:1px solid #1E293B;background:#0D1424;border-radius:0.5rem;padding:0.65rem;margin-bottom:0.5rem">' +
+                    '<div style="display:flex;justify-content:space-between;font-size:0.75rem;margin-bottom:0.4rem"><span>' + m.label + '</span><span class="vp-mono">' + (rem/1000).toFixed(1) + 's</span></div>' +
+                    '<div style="height:6px;background:#1E293B;border-radius:999px;overflow:hidden"><div style="height:100%;width:' + pct + '%;background:' + m.color + '"></div></div></div>';
+                }).join('');
+              }
+            }
+          }
+
+          function drawCanvas(now) {
+            if (!canvasEl) return;
+            var ctx = canvasEl.getContext('2d');
+            if (!ctx) return;
+            var rect = canvasEl.getBoundingClientRect();
+            var dpr = window.devicePixelRatio || 1;
+            var tw = Math.max(1, Math.round(rect.width * dpr));
+            var th = Math.max(1, Math.round(rect.height * dpr));
+            if (canvasEl.width !== tw || canvasEl.height !== th) { canvasEl.width = tw; canvasEl.height = th; }
+            var size = Math.min(rect.width, rect.height);
+            var cell = size / GRID;
+            var dt = Math.min(0.05, (now - state.lastFrame) / 1000);
+
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            ctx.fillStyle = '#0D1424';
+            ctx.fillRect(0, 0, size, size);
+            ctx.fillStyle = '#111A2E';
+            for (var y = 0; y < GRID; y++) for (var x = 0; x < GRID; x++) if ((x + y) % 2 === 1) ctx.fillRect(x * cell, y * cell, cell, cell);
+
+            var hasPhase = state.effects.some(function (e) { return e.type === 'phase' && e.expiresAt > now; });
+            var wraps = state.mode === 'portal' || state.mode === 'time_attack' || hasPhase;
+            ctx.lineWidth = 2;
+            if (wraps) { ctx.setLineDash([6, 6]); ctx.strokeStyle = hasPhase ? 'rgba(56,189,248,0.55)' : 'rgba(52,211,153,0.35)'; }
+            else { ctx.setLineDash([]); ctx.strokeStyle = 'rgba(148,163,184,0.25)'; }
+            ctx.strokeRect(1, 1, size - 2, size - 2);
+            ctx.setLineDash([]);
+
+            state.obstacles.forEach(function (o) {
+              ctx.fillStyle = '#334155';
+              ctx.fillRect(o.x * cell + 2, o.y * cell + 2, cell - 4, cell - 4);
+            });
+            state.foods.forEach(function (f) {
+              var cx = (f.x + 0.5) * cell, cy = (f.y + 0.5) * cell;
+              if (f.kind === 'apple') {
+                ctx.fillStyle = '#EF4444';
+                ctx.beginPath(); ctx.arc(cx, cy + 1, cell * 0.35, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#34D399';
+                ctx.beginPath(); ctx.ellipse(cx + cell * 0.08, cy - cell * 0.28, cell * 0.12, cell * 0.06, -0.5, 0, Math.PI * 2); ctx.fill();
+              } else {
+                ctx.fillStyle = '#F59E0B';
+                ctx.beginPath(); ctx.arc(cx, cy, cell * 0.36, 0, Math.PI * 2); ctx.fill();
+              }
+            });
+            if (state.powerUp) {
+              var pm = POWERUPS[state.powerUp.type];
+              var px = (state.powerUp.x + 0.5) * cell, py = (state.powerUp.y + 0.5) * cell;
+              ctx.fillStyle = pm.bgTint; ctx.beginPath(); ctx.arc(px, py, cell * 0.44, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = pm.color; ctx.lineWidth = 2; ctx.stroke();
+              ctx.fillStyle = pm.color; ctx.font = '700 ' + Math.max(9, Math.round(cell * 0.34)) + 'px monospace';
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(pm.shortBadge, px, py + 0.5);
+            }
+
+            var skin = SKINS[state.skin];
+            var interp = state.gameState === 'PLAYING' ? Math.min(1, Math.max(0, (now - state.lastTick) / state.tickMs)) : 1;
+            for (var i = state.snake.length - 1; i >= 0; i--) {
+              var c = state.snake[i], p = state.prevSnake[i] || c;
+              var wrapJump = Math.abs(c.x - p.x) > 1 || Math.abs(c.y - p.y) > 1;
+              var gx = wrapJump ? c.x : p.x + (c.x - p.x) * interp;
+              var gy = wrapJump ? c.y : p.y + (c.y - p.y) * interp;
+              var pad = i === 0 ? cell * 0.07 : cell * 0.12;
+              ctx.fillStyle = i === 0 ? (hasPhase ? '#38BDF8' : skin.headColor) : skin.bodyStart;
+              ctx.fillRect(gx * cell + pad, gy * cell + pad, cell - pad * 2, cell - pad * 2);
+            }
+            for (var j = state.particles.length - 1; j >= 0; j--) {
+              var pt = state.particles[j];
+              pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+              if (pt.life <= 0) { state.particles.splice(j, 1); continue; }
+              ctx.fillStyle = pt.color;
+              ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+              ctx.beginPath(); ctx.arc(pt.x * cell, pt.y * cell, pt.size, 0, Math.PI * 2); ctx.fill();
+              ctx.globalAlpha = 1;
+            }
+            ctx.restore();
+          }
+
+          function frameLoop(now) {
+            if (state.gameState === 'PLAYING') {
+              var fdt = Math.min(100, now - state.lastFrame);
+              state.lastFrame = now;
+              if (state.mode === 'time_attack') {
+                state.timeLeft = Math.max(0, state.timeLeft - fdt);
+                if (state.timeLeft <= 0) { finishRun('90-second sprint complete', true); }
+              }
+              if (state.gameState === 'PLAYING') {
+                if (now - state.lastTick > state.tickMs * 2) state.lastTick = now - state.tickMs;
+                while (now - state.lastTick >= state.tickMs) {
+                  state.lastTick += state.tickMs;
+                  if (!stepSim(now)) break;
+                }
+                updateLiveHud(now);
+              }
+            } else {
+              state.lastFrame = now;
+            }
+            drawCanvas(now);
+            requestAnimationFrame(frameLoop);
+          }
+
+          function renderUI() {
+            var modeKeys = ['classic', 'portal', 'obstacles', 'time_attack'];
+            var speedKeys = ['relaxed', 'standard', 'turbo'];
+            var skinKeys = ['emerald', 'amber', 'cobalt', 'slate'];
+            var best = Math.max(state.stats.highScores[state.mode] || 0, state.score);
+
+            var mainHtml = '';
+            if (state.tab === 'guide') {
+              mainHtml = '<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid #1E293B;padding-bottom:1.25rem;margin-bottom:1.5rem"><div><h1 class="vp-h1">Arena Guide &amp; Power-Ups</h1><p class="vp-p" style="margin:0">Master combo timing, bonus fruits, and tactical power-ups.</p></div><button class="vp-cta" data-act="tab-arena">Return to Arena</button></div>' +
+                '<div class="vp-cards-3" style="margin-bottom:1.5rem">' +
+                ['phase','slow','double'].map(function (k) { var p = POWERUPS[k]; return '<div class="vp-box"><div style="font-weight:600;margin-bottom:0.4rem;color:' + p.color + '">' + p.shortBadge + ' · ' + p.label + '</div><p class="vp-p" style="margin:0">' + p.description + '</p></div>'; }).join('') +
+                '</div>' +
+                '<div class="vp-grid-2">' + modeKeys.map(function (m) { var mm = MODES[m]; return '<div class="vp-box"><div style="font-weight:600;margin-bottom:0.3rem">' + mm.label + '</div><p class="vp-p" style="margin:0">' + mm.summary + '</p></div>'; }).join('') + '</div>';
+            } else if (state.tab === 'records') {
+              mainHtml = '<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid #1E293B;padding-bottom:1.25rem;margin-bottom:1.5rem"><div><h1 class="vp-h1">Personal Records</h1><p class="vp-p" style="margin:0">Saved locally on this device across all four modes.</p></div><button class="vp-btn-sec" style="width:auto;margin:0" data-act="clear-rec">Clear History</button></div>' +
+                '<div class="vp-cards-4" style="margin-bottom:1.5rem">' +
+                modeKeys.map(function (m) { return '<div class="vp-box"><div class="vp-stat-lbl">' + MODES[m].label + '</div><div class="vp-stat-val" style="margin-top:0.5rem">' + (state.stats.highScores[m] || 0) + '</div></div>'; }).join('') +
+                '</div>' +
+                '<div class="vp-box" style="padding:0;overflow:x-auto"><table class="vp-table"><thead><tr><th>Mode</th><th>Pace</th><th>Score</th><th>Length</th><th>Combo</th></tr></thead><tbody>' +
+                (state.stats.recentRuns.length ? state.stats.recentRuns.map(function (r) {
+                  return '<tr><td>' + (MODES[r.mode] ? MODES[r.mode].label : r.mode) + '</td><td>' + (SPEEDS[r.speed] ? SPEEDS[r.speed].label : r.speed) + '</td><td class="vp-mono" style="color:#34D399">' + r.score + '</td><td class="vp-mono">' + r.length + '</td><td class="vp-mono" style="color:#FBBF24">' + r.bestCombo + 'x</td></tr>';
+                }).join('') : '<tr><td colspan="5" style="text-align:center;color:#94A3B8;padding:1.5rem">No completed runs yet.</td></tr>') +
+                '</tbody></table></div>';
+            } else {
+              var overlay = '';
+              if (state.gameState === 'TITLE_MENU') {
+                overlay = '<div class="vp-overlay"><div class="vp-modal">' +
+                  '<div style="font-size:0.75rem;color:#34D399;font-weight:500">' + MODES[state.mode].label + ' · ' + SPEEDS[state.speed].label + '</div>' +
+                  '<h1 class="vp-h1">Ready to Enter the Grid</h1>' +
+                  '<p class="vp-p">' + MODES[state.mode].summary + '</p>' +
+                  '<div class="vp-seg">' + speedKeys.map(function (s) { return '<button class="vp-seg-btn' + (state.speed === s ? ' active' : '') + '" data-speed="' + s + '">' + SPEEDS[s].label + '</button>'; }).join('') + '</div>' +
+                  '<button class="vp-btn-primary" data-act="start">Start Game</button></div></div>';
+              } else if (state.gameState === 'PAUSED') {
+                overlay = '<div class="vp-overlay"><div class="vp-modal"><h2 class="vp-h1">Game Paused</h2><p class="vp-p">Score ' + state.score + ' · Length ' + state.snake.length + '</p><button class="vp-btn-primary" data-act="pause">Resume Game</button><button class="vp-btn-sec" data-act="start">Restart Run</button></div></div>';
+              } else if (state.gameState === 'GAME_OVER') {
+                overlay = '<div class="vp-overlay"><div class="vp-modal"><div style="font-size:0.75rem;color:#94A3B8">' + state.deathReason + '</div><h2 class="vp-h1">Run Complete</h2>' +
+                  (state.isNewBest ? '<div style="font-size:0.75rem;color:#FBBF24;font-weight:600;margin-bottom:0.75rem">New Personal Best</div>' : '') +
+                  '<div class="vp-cards-3" style="border-top:1px solid #1E293B;border-bottom:1px solid #1E293B;padding:0.75rem 0;margin:0.75rem 0"><div><div class="vp-stat-lbl">Score</div><div class="vp-stat-val" style="color:#34D399">' + state.score + '</div></div><div><div class="vp-stat-lbl">Length</div><div class="vp-stat-val">' + state.snake.length + '</div></div><div><div class="vp-stat-lbl">Combo</div><div class="vp-stat-val" style="color:#FBBF24">' + state.bestCombo + 'x</div></div></div>' +
+                  '<button class="vp-btn-primary" data-act="start">Play Again</button></div></div>';
+              }
+
+              mainHtml = '<div class="vp-grid"><div class="vp-left">' +
+                '<div class="vp-hud"><div class="vp-hud-stats">' +
+                '<div><div class="vp-stat-lbl">Score</div><div id="vp-score" class="vp-stat-val">' + state.score + '</div></div><div class="vp-div-v"></div>' +
+                '<div><div class="vp-stat-lbl">Best</div><div id="vp-best" class="vp-stat-val" style="color:#34D399">' + best + '</div></div><div class="vp-div-v"></div>' +
+                '<div><div class="vp-stat-lbl">Length</div><div id="vp-len" class="vp-stat-val vp-stat-sm">' + state.snake.length + '</div></div><div class="vp-div-v"></div>' +
+                '<div><div class="vp-stat-lbl">Combo</div><div id="vp-combo" class="vp-stat-val vp-stat-sm" style="color:#FBBF24">' + state.combo + 'x</div></div>' +
+                (state.mode === 'time_attack' ? '<div class="vp-div-v"></div><div><div class="vp-stat-lbl">Clock</div><div id="vp-clock" class="vp-stat-val vp-stat-sm" style="color:#38BDF8">' + (state.timeLeft/1000).toFixed(1) + 's</div></div>' : '') +
+                '</div><div class="vp-hud-acts">' +
+                ((state.gameState === 'PLAYING' || state.gameState === 'PAUSED') ? '<button class="vp-icon-btn" data-act="pause" title="Pause">' + (state.gameState === 'PAUSED' ? '▶' : '❚❚') + '</button>' : '') +
+                '<button class="vp-icon-btn" data-act="sound" title="Sound">' + (state.stats.soundEnabled ? '🔊' : '🔇') + '</button>' +
+                '<button class="vp-icon-btn' + (state.stats.showTouchPad ? ' on' : '') + '" data-act="pad" title="D-Pad">🎮</button>' +
+                '</div></div>' +
+                '<div class="vp-board-wrap"><canvas id="vp-canvas" class="vp-canvas"></canvas>' + overlay + '</div>' +
+                (state.stats.showTouchPad ? '<div class="vp-dpad"><button class="vp-dpad-btn" data-dir="UP">▲</button><div class="vp-dpad-row"><button class="vp-dpad-btn" data-dir="LEFT">◀</button><button class="vp-dpad-btn" data-dir="DOWN">▼</button><button class="vp-dpad-btn" data-dir="RIGHT">▶</button></div></div>' : '') +
+                '</div>' +
+                '<aside class="vp-side">' +
+                '<div><h2 class="vp-sec-title">Active Power-Ups</h2><div id="vp-effects"></div></div><div class="vp-hr"></div>' +
+                '<div><h2 class="vp-sec-title">Game Mode</h2><div class="vp-grid-2">' + modeKeys.map(function (m) {
+                  return '<button class="vp-card-btn' + (state.mode === m ? ' active' : '') + '" data-mode="' + m + '"><div style="font-size:0.75rem;font-weight:600">' + MODES[m].label + '</div><div class="vp-mono" style="font-size:0.6875rem;color:#94A3B8;margin-top:0.2rem">Best ' + (state.stats.highScores[m] || 0) + '</div></button>';
+                }).join('') + '</div></div>' +
+                '<div><h2 class="vp-sec-title">Starting Pace</h2><div class="vp-seg">' + speedKeys.map(function (s) {
+                  return '<button class="vp-seg-btn' + (state.speed === s ? ' active' : '') + '" data-speed="' + s + '">' + SPEEDS[s].label + '</button>';
+                }).join('') + '</div><p style="font-size:0.75rem;color:#94A3B8;margin:0.5rem 0 0">' + SPEEDS[state.speed].description + '</p></div>' +
+                '<div><h2 class="vp-sec-title">Serpent Finish</h2><div class="vp-grid-2">' + skinKeys.map(function (s) {
+                  var sk = SKINS[s];
+                  return '<button class="vp-card-btn' + (state.skin === s ? ' active' : '') + '" data-skin="' + s + '" style="display:flex;align-items:center;gap:0.5rem;font-size:0.75rem;font-weight:500"><span style="width:0.875rem;height:0.875rem;border-radius:0.2rem;background:linear-gradient(135deg,' + sk.headColor + ',' + sk.bodyEnd + ');flex-shrink:0"></span><span>' + sk.name + '</span></button>';
+                }).join('') + '</div></div><div class="vp-hr"></div>' +
+                '<div style="display:flex;justify-content:space-between;font-size:0.75rem;color:#94A3B8"><span>Arrows / WASD · Steer</span><span>Space · Pause</span><span>R · Reset</span></div>' +
+                '</aside></div>';
+            }
+
+            root.innerHTML = '<div class="vp-shell"><header class="vp-header"><div class="vp-header-in">' +
+              '<button class="vp-brand" data-act="tab-arena">Vipera</button>' +
+              '<nav class="vp-nav">' +
+              '<button class="vp-nav-btn' + (state.tab === 'arena' ? ' active' : '') + '" data-act="tab-arena">Arena</button>' +
+              '<button class="vp-nav-btn' + (state.tab === 'guide' ? ' active' : '') + '" data-act="tab-guide">Power-Ups</button>' +
+              '<button class="vp-nav-btn' + (state.tab === 'records' ? ' active' : '') + '" data-act="tab-records">Records</button>' +
+              '</nav>' +
+              '<button class="vp-cta" data-act="header-cta">' + (state.gameState === 'PLAYING' || state.gameState === 'PAUSED' ? 'Restart' : 'Start Game') + '</button>' +
+              '</div></header><main class="vp-main">' + mainHtml + '</main></div>';
+
+            canvasEl = document.getElementById('vp-canvas');
+            if (canvasEl) {
+              var ts = null;
+              canvasEl.addEventListener('touchstart', function (e) { if (e.touches[0]) ts = {x: e.touches[0].clientX, y: e.touches[0].clientY}; });
+              canvasEl.addEventListener('touchend', function (e) {
+                if (!ts || !e.changedTouches[0]) return;
+                var dx = e.changedTouches[0].clientX - ts.x, dy = e.changedTouches[0].clientY - ts.y;
+                ts = null;
+                if (Math.abs(dx) < 22 && Math.abs(dy) < 22) return;
+                queueDir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'RIGHT' : 'LEFT') : (dy > 0 ? 'DOWN' : 'UP'));
+              });
+            }
+            updateLiveHud(performance.now());
+          }
+
+          root.addEventListener('click', function (e) {
+            var btn = e.target.closest('button');
+            if (!btn) return;
+            var act = btn.getAttribute('data-act');
+            var m = btn.getAttribute('data-mode');
+            var s = btn.getAttribute('data-speed');
+            var sk = btn.getAttribute('data-skin');
+            var d = btn.getAttribute('data-dir');
+            if (act === 'start' || act === 'header-cta') { state.tab = 'arena'; startGame(); }
+            else if (act === 'pause') togglePause();
+            else if (act === 'sound') { state.stats.soundEnabled = !state.stats.soundEnabled; saveStats(state.stats); renderUI(); }
+            else if (act === 'pad') { state.stats.showTouchPad = !state.stats.showTouchPad; saveStats(state.stats); renderUI(); }
+            else if (act === 'tab-arena') { state.tab = 'arena'; renderUI(); }
+            else if (act === 'tab-guide') { if (state.gameState === 'PLAYING') togglePause(); state.tab = 'guide'; renderUI(); }
+            else if (act === 'tab-records') { if (state.gameState === 'PLAYING') togglePause(); state.tab = 'records'; renderUI(); }
+            else if (act === 'clear-rec') { state.stats.highScores = {classic:0,portal:0,obstacles:0,time_attack:0}; state.stats.recentRuns = []; state.stats.gamesPlayed = 0; saveStats(state.stats); renderUI(); }
+            else if (m) { state.mode = m; state.stats.selectedMode = m; saveStats(state.stats); resetBoard(); state.gameState = 'TITLE_MENU'; renderUI(); }
+            else if (s) { state.speed = s; state.stats.selectedSpeed = s; saveStats(state.stats); if (state.gameState !== 'PLAYING') resetBoard(); renderUI(); }
+            else if (sk) { state.skin = sk; state.stats.selectedSkin = sk; saveStats(state.stats); renderUI(); }
+            else if (d) { queueDir(d); }
+          });
+
+          window.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); queueDir('UP'); }
+            else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); queueDir('DOWN'); }
+            else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); queueDir('LEFT'); }
+            else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); queueDir('RIGHT'); }
+            else if (e.key === ' ') { e.preventDefault(); if (state.gameState === 'TITLE_MENU' || state.gameState === 'GAME_OVER') startGame(); else togglePause(); }
+            else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') { if (state.gameState === 'PLAYING' || state.gameState === 'PAUSED') { e.preventDefault(); togglePause(); } }
+            else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); startGame(); }
+          });
+
+          renderUI();
+          requestAnimationFrame(frameLoop);
+        }
+
+        window.addEventListener('load', function () {
+          if (!window.__VIPERA_MOUNTED__) {
+            initStandaloneVipera();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

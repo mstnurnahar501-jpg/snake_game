@@ -1,0 +1,6 @@
+{
+  "name": "Vipera — Tactical Snake Arcade",
+  "description": "A precision 2D arcade snake game featuring multiple game modes, combo multipliers, power-ups, custom skins, and synthesized audio feedback.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
